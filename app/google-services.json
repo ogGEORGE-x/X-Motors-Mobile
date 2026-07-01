@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "350994586863",
+    "project_id": "my-awesome-project-0912",
+    "storage_bucket": "my-awesome-project-0912.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350994586863:android:8f1eab09e5fa661a290f1a",
+        "android_client_info": {
+          "package_name": "com.george.carsx"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBadbLjRVyn-svVUOReFQh-Qt4Q1FNWBXE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

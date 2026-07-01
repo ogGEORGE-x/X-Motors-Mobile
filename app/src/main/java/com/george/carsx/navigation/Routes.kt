@@ -1,0 +1,17 @@
+package com.george.carsx.navigation
+
+const val ROUTE_HOME = "Home"
+const val ROUTE_DASH = "Dash"
+const val ROUTE_LOGIN = "Login"
+const val ROUTE_SIGNUP = "Signup"
+const val ROUTE_SPLASH = "Splash"
+const val ROUTE_ADD_CAR = "AddCar"
+const val ROUTE_VIEW_CAR = "ViewCar"
+const val ROUTE_UPDATE_CAR = "UpdateCar"
+const val ROUTE_PROFILE = "Profile"
+const val ROUTE_FAVOURITE = "Favourite"
+const val ROUTE_CHECKOUT = "Checkout"
+const val ROUTE_HISTORY = "History"
+const val ROUTE_EDIT_PROFILE = "EditProfile"
+const val ROUTE_CHAT = "Chat"
+const val ROUTE_SETTINGS = "Settings"
