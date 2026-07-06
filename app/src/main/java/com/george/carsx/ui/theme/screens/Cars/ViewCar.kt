@@ -5,6 +5,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -81,11 +82,12 @@ fun ViewScreen(navController: NavHostController, id: String) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = ThemeManager.surfaceColor,
-                    tonalElevation = 8.dp
+                    tonalElevation = 8.dp,
+                    shadowElevation = 16.dp
                 ) {
                     Row(
                         modifier = Modifier
-                            .padding(16.dp)
+                            .padding(horizontal = 20.dp, vertical = 16.dp)
                             .navigationBarsPadding(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -94,12 +96,12 @@ fun ViewScreen(navController: NavHostController, id: String) {
                             Button(
                                 onClick = { navController.navigate(ROUTE_UPDATE_CAR + "/${car!!.id}") },
                                 modifier = Modifier.weight(1f).height(56.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray),
+                                colors = ButtonDefaults.buttonColors(containerColor = ThemeManager.textColor.copy(alpha = 0.1f)),
                                 shape = RoundedCornerShape(16.dp)
                             ) {
-                                Icon(Icons.Default.Edit, contentDescription = null)
+                                Icon(Icons.Default.Edit, contentDescription = null, tint = ThemeManager.textColor)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Edit", fontWeight = FontWeight.Bold)
+                                Text("Edit", fontWeight = FontWeight.Bold, color = ThemeManager.textColor)
                             }
                             Button(
                                 onClick = { productViewModel.deleteCar(car!!.id, context, navController) },
@@ -107,31 +109,32 @@ fun ViewScreen(navController: NavHostController, id: String) {
                                 colors = ButtonDefaults.buttonColors(containerColor = Red),
                                 shape = RoundedCornerShape(16.dp)
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = null)
+                                Icon(Icons.Default.Delete, contentDescription = null, tint = Color.White)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Delete", fontWeight = FontWeight.Bold)
+                                Text("Delete", fontWeight = FontWeight.Bold, color = Color.White)
                             }
                         } else {
                             Surface(
-                                color = ThemeManager.textColor.copy(alpha = 0.1f),
+                                color = Red.copy(alpha = 0.1f),
                                 shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.size(56.dp)
-                            ) {
-                                IconButton(onClick = { 
+                                modifier = Modifier.size(56.dp).clickable { 
                                     navController.navigate(ROUTE_CHAT + "/${car!!.userId}/${car!!.id}") 
-                                }) {
-                                    Icon(Icons.Default.ChatBubbleOutline, contentDescription = null, tint = ThemeManager.textColor)
+                                }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.ChatBubbleOutline, contentDescription = null, tint = Red)
                                 }
                             }
                             Button(
                                 onClick = { navController.navigate(ROUTE_CHECKOUT + "/${car!!.id}") },
                                 modifier = Modifier.weight(1f).height(56.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Red),
-                                shape = RoundedCornerShape(16.dp)
+                                shape = RoundedCornerShape(16.dp),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                             ) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Buy Now", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.White)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text("INTERESTED", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color.White)
                             }
                         }
                     }
@@ -158,8 +161,8 @@ fun ViewScreen(navController: NavHostController, id: String) {
                         .verticalScroll(rememberScrollState())
                         .padding(paddingValues)
                 ) {
-                    // Top Visual Area
-                    Box(modifier = Modifier.fillMaxWidth().height(400.dp)) {
+                    // Top Visual Area with dynamic height
+                    Box(modifier = Modifier.fillMaxWidth().height(420.dp)) {
                         AsyncImage(
                             model = car!!.imageurl,
                             contentDescription = car!!.carname,
@@ -167,14 +170,14 @@ fun ViewScreen(navController: NavHostController, id: String) {
                             contentScale = ContentScale.Crop
                         )
                         
-                        // Top Gradient Overlay
+                        // Refined Gradients
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(120.dp)
+                                .height(140.dp)
                                 .background(
                                     Brush.verticalGradient(
-                                        colors = listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)
+                                        colors = listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)
                                     )
                                 )
                         )
@@ -184,7 +187,7 @@ fun ViewScreen(navController: NavHostController, id: String) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .statusBarsPadding()
-                                .padding(16.dp),
+                                .padding(20.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Surface(
@@ -229,14 +232,29 @@ fun ViewScreen(navController: NavHostController, id: String) {
                     Surface(
                         modifier = Modifier
                             .fillMaxSize()
-                            .offset(y = (-32).dp),
+                            .offset(y = (-40).dp),
                         color = ThemeManager.backgroundColor,
-                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+                        shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .padding(24.dp)
                         ) {
+                            // Category Tag
+                            Surface(
+                                color = Red.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            ) {
+                                Text(
+                                    text = car!!.carcategory.uppercase(),
+                                    color = Red,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -246,40 +264,54 @@ fun ViewScreen(navController: NavHostController, id: String) {
                                     Text(
                                         text = car!!.carname,
                                         style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = ThemeManager.textColor
                                     )
                                     Text(
-                                        text = car!!.carcategory,
-                                        style = MaterialTheme.typography.titleMedium,
+                                        text = "By Verified Seller",
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = ThemeManager.secondaryTextColor
                                     )
                                 }
-                                Text(
-                                    text = "KSh ${car!!.carprice}",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Red
-                                )
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = "KSh ${car!!.carprice}",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Black,
+                                        color = Red
+                                    )
+                                    Text(
+                                        text = "Tax Incl.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = ThemeManager.secondaryTextColor
+                                    )
+                                }
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(32.dp))
 
-                            // Features / Stats
+                            // Premium Feature Grid
+                            Text(
+                                "Specifications",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = ThemeManager.textColor,
+                                modifier = Modifier.padding(bottom = 16.dp)
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                FeatureItem(Icons.Default.Speed, "0-100", "3.8s")
-                                FeatureItem(Icons.Default.Settings, "Gear", car!!.transmission.ifBlank { "Auto" })
-                                FeatureItem(Icons.Default.LocalGasStation, "Fuel", car!!.fuelType.ifBlank { "Petrol" })
+                                FeatureItem(Icons.Default.Speed, "Top Speed", "320 km/h", Modifier.weight(1f))
+                                FeatureItem(Icons.Default.Settings, "Gearbox", car!!.transmission.ifBlank { "Auto" }, Modifier.weight(1f))
+                                FeatureItem(Icons.Default.LocalGasStation, "Fuel", car!!.fuelType.ifBlank { "Petrol" }, Modifier.weight(1f))
                             }
 
                             Spacer(modifier = Modifier.height(32.dp))
 
                             Text(
                                 text = "Description",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = ThemeManager.textColor
                             )
@@ -289,11 +321,11 @@ fun ViewScreen(navController: NavHostController, id: String) {
                             Text(
                                 text = car!!.cardescription,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = ThemeManager.textColor.copy(alpha = 0.7f),
-                                lineHeight = 26.sp
+                                color = ThemeManager.textColor.copy(alpha = 0.8f),
+                                lineHeight = 28.sp
                             )
                             
-                            Spacer(modifier = Modifier.height(40.dp))
+                            Spacer(modifier = Modifier.height(100.dp))
                         }
                     }
                 }
@@ -303,20 +335,21 @@ fun ViewScreen(navController: NavHostController, id: String) {
 }
 
 @Composable
-fun FeatureItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+fun FeatureItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         color = ThemeManager.surfaceColor,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.width(100.dp)
+        shape = RoundedCornerShape(20.dp),
+        modifier = modifier,
+        border = androidx.compose.foundation.BorderStroke(1.dp, ThemeManager.textColor.copy(alpha = 0.05f))
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(icon, contentDescription = null, tint = Red, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = value, color = ThemeManager.textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(text = label, color = ThemeManager.secondaryTextColor, fontSize = 12.sp)
+            Icon(icon, contentDescription = null, tint = Red, modifier = Modifier.size(28.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = value, color = ThemeManager.textColor, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text(text = label, color = ThemeManager.secondaryTextColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

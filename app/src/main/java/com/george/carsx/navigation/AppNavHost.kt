@@ -22,6 +22,7 @@ import com.george.carsx.ui.theme.screens.Profile.ProfileScreen
 import com.george.carsx.ui.theme.screens.Profile.EditProfileScreen
 import com.george.carsx.ui.theme.screens.Chat.ChatScreen
 import com.george.carsx.ui.theme.screens.Settings.SettingsScreen
+import com.george.carsx.ui.theme.screens.Seller.SellerRegistrationScreen
 import com.george.carsx.ui.theme.screens.Splashscreen.SplashScreen
 
 @Composable
@@ -80,6 +81,9 @@ fun AppNavHost(modifier: Modifier = Modifier,
         }
         composable(ROUTE_SETTINGS) {
             SettingsScreen(navController = navcontroller)
+        }
+        composable(ROUTE_SELLER_REGISTRATION) {
+            SellerRegistrationScreen(navController = navcontroller)
         }
         composable(ROUTE_CHAT + "/{sellerId}/{carId}", arguments = listOf(
             navArgument("sellerId") { type = NavType.StringType },

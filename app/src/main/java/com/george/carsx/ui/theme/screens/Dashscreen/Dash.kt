@@ -19,9 +19,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +53,23 @@ fun DashScreen(navController: NavHostController) {
     var selectedCategory by remember { mutableStateOf("All") }
     val productViewModel = remember { ProductViewModel() }
     
+    val configuration = LocalConfiguration.current
+    val screenHeight = configuration.screenHeightDp.dp
+    var isHeaderExpanded by remember { mutableStateOf(false) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y > 5f && !isHeaderExpanded) {
+                    isHeaderExpanded = true
+                } else if (available.y < -5f && isHeaderExpanded) {
+                    isHeaderExpanded = false
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -58,7 +80,7 @@ fun DashScreen(navController: NavHostController) {
         }
     }
 
-    val categories = listOf("All", "SUV", "Sedan", "Hatchback", "Truck", "Luxury")
+    val categories = listOf("All", "Sedan", "Coupe", "SUV", "Hypercar", "Sports Car", "Truck")
 
     val filteredCars = productViewModel.cars.filter {
         (selectedCategory == "All" || it.carcategory.equals(selectedCategory, ignoreCase = true)) &&
@@ -78,6 +100,7 @@ fun DashScreen(navController: NavHostController) {
         }
     ) {
         Scaffold(
+            modifier = Modifier.nestedScroll(nestedScrollConnection),
             containerColor = ThemeManager.backgroundColor,
             bottomBar = {
                 NavigationBar(
@@ -121,6 +144,8 @@ fun DashScreen(navController: NavHostController) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .animateContentSize()
+                        .heightIn(min = screenHeight * 0.15f)
                         .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                         .background(
                             Brush.verticalGradient(
@@ -130,9 +155,12 @@ fun DashScreen(navController: NavHostController) {
                                     listOf(Red.copy(alpha = 0.1f), Color.White)
                             )
                         )
-                        .padding(24.dp)
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 24.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -166,60 +194,68 @@ fun DashScreen(navController: NavHostController) {
                             }
                         }
                         
-                        Spacer(modifier = Modifier.height(24.dp))
+                        AnimatedVisibility(
+                            visible = isHeaderExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Column {
+                                Spacer(modifier = Modifier.height(24.dp))
 
-                        // Sleek Search Bar
-                        OutlinedTextField(
-                            value = search,
-                            onValueChange = { search = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {
-                                Text("Search models, categories...", color = Color.Gray)
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Default.Search, contentDescription = null, tint = Red)
-                            },
-                            trailingIcon = {
-                                if (search.isNotEmpty()) {
-                                    IconButton(onClick = { search = "" }) {
-                                        Icon(Icons.Default.Close, contentDescription = null, tint = Color.Gray)
+                                // Sleek Search Bar
+                                OutlinedTextField(
+                                    value = search,
+                                    onValueChange = { search = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    placeholder = {
+                                        Text("Search models, categories...", color = Color.Gray)
+                                    },
+                                    leadingIcon = {
+                                        Icon(Icons.Default.Search, contentDescription = null, tint = Red)
+                                    },
+                                    trailingIcon = {
+                                        if (search.isNotEmpty()) {
+                                            IconButton(onClick = { search = "" }) {
+                                                Icon(Icons.Default.Close, contentDescription = null, tint = Color.Gray)
+                                            }
+                                        }
+                                    },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = ThemeManager.textColor.copy(alpha = 0.05f),
+                                        unfocusedContainerColor = ThemeManager.textColor.copy(alpha = 0.05f),
+                                        focusedBorderColor = Red,
+                                        unfocusedBorderColor = Color.Transparent,
+                                        cursorColor = Red,
+                                        focusedTextColor = ThemeManager.textColor,
+                                        unfocusedTextColor = ThemeManager.textColor
+                                    )
+                                )
+
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Category Filter
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    items(categories) { category ->
+                                        FilterChip(
+                                            selected = selectedCategory == category,
+                                            onClick = { selectedCategory = category },
+                                            label = { Text(category) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = Red,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = ThemeManager.textColor.copy(alpha = 0.05f),
+                                                labelColor = Color.Gray
+                                            ),
+                                            border = null,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
                                     }
                                 }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = ThemeManager.textColor.copy(alpha = 0.05f),
-                                unfocusedContainerColor = ThemeManager.textColor.copy(alpha = 0.05f),
-                                focusedBorderColor = Red,
-                                unfocusedBorderColor = Color.Transparent,
-                                cursorColor = Red,
-                                focusedTextColor = ThemeManager.textColor,
-                                unfocusedTextColor = ThemeManager.textColor
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        // Category Filter
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            items(categories) { category ->
-                                FilterChip(
-                                    selected = selectedCategory == category,
-                                    onClick = { selectedCategory = category },
-                                    label = { Text(category) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Red,
-                                        selectedLabelColor = Color.White,
-                                        containerColor = ThemeManager.textColor.copy(alpha = 0.05f),
-                                        labelColor = Color.Gray
-                                    ),
-                                    border = null,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
                             }
                         }
                     }
@@ -229,14 +265,14 @@ fun DashScreen(navController: NavHostController) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                        .padding(horizontal = 24.dp, vertical = 20.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = "Trending Vehicles",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = ThemeManager.textColor
                     )
                     Text(
@@ -251,7 +287,7 @@ fun DashScreen(navController: NavHostController) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -350,17 +386,34 @@ fun CarCard(
         colors = CardDefaults.cardColors(
             containerColor = ThemeManager.surfaceColor
         ),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            Box(modifier = Modifier.height(140.dp)) {
+            Box(modifier = Modifier.height(130.dp)) {
                 AsyncImage(
                     model = car.imageurl,
                     contentDescription = car.carname,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
+                
+                // Vehicle Type Badge
+                Surface(
+                    color = Red,
+                    shape = RoundedCornerShape(topStart = 24.dp, bottomEnd = 12.dp),
+                    modifier = Modifier.align(Alignment.TopStart)
+                ) {
+                    Text(
+                        text = car.carcategory.uppercase(),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        fontSize = 8.sp
+                    )
+                }
+
                 // Favorite Overlay
                 Surface(
                     modifier = Modifier

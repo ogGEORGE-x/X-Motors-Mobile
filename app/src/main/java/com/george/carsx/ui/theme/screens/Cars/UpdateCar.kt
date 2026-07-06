@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -88,7 +90,15 @@ fun UpdateScreen(navController: NavHostController, id: String) {
         containerColor = ThemeManager.backgroundColor,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("UPDATE LISTING", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ThemeManager.textColor) },
+                title = { 
+                    Text(
+                        "UPDATE LISTING", 
+                        style = MaterialTheme.typography.titleMedium, 
+                        fontWeight = FontWeight.ExtraBold, 
+                        color = ThemeManager.textColor,
+                        letterSpacing = 1.sp
+                    ) 
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "back", tint = ThemeManager.textColor)
@@ -103,18 +113,22 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Image Preview/Picker
-            Surface(
+            // Modern Image Picker
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(220.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(ThemeManager.surfaceColor, ThemeManager.surfaceColor.copy(alpha = 0.5f))
+                        )
+                    )
                     .clickable { launcher.launch("image/*") },
-                shape = RoundedCornerShape(24.dp),
-                color = ThemeManager.surfaceColor,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Red.copy(alpha = 0.5f))
+                contentAlignment = Alignment.Center
             ) {
                 if (imageUri != null) {
                     Image(
@@ -130,15 +144,20 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(48.dp), tint = ThemeManager.secondaryTextColor)
-                        Text("Change Photo", color = ThemeManager.secondaryTextColor)
-                    }
                 }
+                
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.2f))
+                )
+                
+                Icon(
+                    Icons.Default.PhotoCamera,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape).padding(8.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -147,12 +166,12 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                 focusedTextColor = ThemeManager.textColor,
                 unfocusedTextColor = ThemeManager.textColor,
                 focusedBorderColor = Red,
-                unfocusedBorderColor = ThemeManager.textColor.copy(alpha = 0.3f),
+                unfocusedBorderColor = ThemeManager.textColor.copy(alpha = 0.2f),
                 cursorColor = Red,
                 focusedLabelColor = Red,
                 unfocusedLabelColor = ThemeManager.secondaryTextColor,
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent
+                focusedContainerColor = ThemeManager.surfaceColor.copy(alpha = 0.3f),
+                unfocusedContainerColor = ThemeManager.surfaceColor.copy(alpha = 0.3f)
             )
 
             OutlinedTextField(
@@ -162,20 +181,46 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = textFieldColors,
-                singleLine = true
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.DirectionsCar, contentDescription = null, tint = Red) }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedTextField(
-                value = productCategory,
-                onValueChange = { productCategory = it },
-                label = { Text("Category") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = textFieldColors,
-                singleLine = true
-            )
+            // Car Type Dropdown
+            var typeExpanded by remember { mutableStateOf(false) }
+            val typeOptions = listOf("Sedan", "Coupe", "Saloon", "Hypercar", "Sports Car", "Wagon", "SUV", "Hatchback", "Truck", "Luxury", "Convertible")
+            ExposedDropdownMenuBox(
+                expanded = typeExpanded,
+                onExpandedChange = { typeExpanded = !typeExpanded }
+            ) {
+                OutlinedTextField(
+                    value = productCategory,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Vehicle Type") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeExpanded) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = textFieldColors,
+                    leadingIcon = { Icon(Icons.Default.Category, contentDescription = null, tint = Red) }
+                )
+                ExposedDropdownMenu(
+                    expanded = typeExpanded,
+                    onDismissRequest = { typeExpanded = false },
+                    modifier = Modifier.background(ThemeManager.surfaceColor)
+                ) {
+                    typeOptions.forEach { selectionOption ->
+                        DropdownMenuItem(
+                            text = { Text(selectionOption, color = ThemeManager.textColor) },
+                            onClick = {
+                                productCategory = selectionOption
+                                typeExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -188,7 +233,8 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(16.dp),
                     colors = textFieldColors,
-                    singleLine = true
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null, tint = Red) }
                 )
                 OutlinedTextField(
                     value = productQuantity,
@@ -204,72 +250,74 @@ fun UpdateScreen(navController: NavHostController, id: String) {
 
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Transmission Dropdown
-            var transExpanded by remember { mutableStateOf(false) }
-            val transOptions = listOf("Manual", "Automatic", "Semi-manual")
-            ExposedDropdownMenuBox(
-                expanded = transExpanded,
-                onExpandedChange = { transExpanded = !transExpanded }
-            ) {
-                OutlinedTextField(
-                    value = transmission,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Transmission") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = transExpanded) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
-                )
-                ExposedDropdownMenu(
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Transmission Dropdown
+                var transExpanded by remember { mutableStateOf(false) }
+                val transOptions = listOf("Manual", "Automatic", "Semi-manual")
+                ExposedDropdownMenuBox(
                     expanded = transExpanded,
-                    onDismissRequest = { transExpanded = false },
-                    modifier = Modifier.background(ThemeManager.surfaceColor)
+                    onExpandedChange = { transExpanded = !transExpanded },
+                    modifier = Modifier.weight(1f)
                 ) {
-                    transOptions.forEach { selectionOption ->
-                        DropdownMenuItem(
-                            text = { Text(selectionOption, color = ThemeManager.textColor) },
-                            onClick = {
-                                transmission = selectionOption
-                                transExpanded = false
-                            }
-                        )
+                    OutlinedTextField(
+                        value = transmission,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Gearbox") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = transExpanded) },
+                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = textFieldColors
+                    )
+                    ExposedDropdownMenu(
+                        expanded = transExpanded,
+                        onDismissRequest = { transExpanded = false },
+                        modifier = Modifier.background(ThemeManager.surfaceColor)
+                    ) {
+                        transOptions.forEach { selectionOption ->
+                            DropdownMenuItem(
+                                text = { Text(selectionOption, color = ThemeManager.textColor) },
+                                onClick = {
+                                    transmission = selectionOption
+                                    transExpanded = false
+                                }
+                            )
+                        }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Fuel Type Dropdown
-            var fuelExpanded by remember { mutableStateOf(false) }
-            val fuelOptions = listOf("Petrol", "Diesel", "Hybrid")
-            ExposedDropdownMenuBox(
-                expanded = fuelExpanded,
-                onExpandedChange = { fuelExpanded = !fuelExpanded }
-            ) {
-                OutlinedTextField(
-                    value = fuelType,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Fuel Type") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fuelExpanded) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = textFieldColors
-                )
-                ExposedDropdownMenu(
+                // Fuel Type Dropdown
+                var fuelExpanded by remember { mutableStateOf(false) }
+                val fuelOptions = listOf("Petrol", "Diesel", "Hybrid", "Electric")
+                ExposedDropdownMenuBox(
                     expanded = fuelExpanded,
-                    onDismissRequest = { fuelExpanded = false },
-                    modifier = Modifier.background(ThemeManager.surfaceColor)
+                    onExpandedChange = { fuelExpanded = !fuelExpanded },
+                    modifier = Modifier.weight(1f)
                 ) {
-                    fuelOptions.forEach { selectionOption ->
-                        DropdownMenuItem(
-                            text = { Text(selectionOption, color = ThemeManager.textColor) },
-                            onClick = {
-                                fuelType = selectionOption
-                                fuelExpanded = false
-                            }
-                        )
+                    OutlinedTextField(
+                        value = fuelType,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Fuel") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fuelExpanded) },
+                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = textFieldColors
+                    )
+                    ExposedDropdownMenu(
+                        expanded = fuelExpanded,
+                        onDismissRequest = { fuelExpanded = false },
+                        modifier = Modifier.background(ThemeManager.surfaceColor)
+                    ) {
+                        fuelOptions.forEach { selectionOption ->
+                            DropdownMenuItem(
+                                text = { Text(selectionOption, color = ThemeManager.textColor) },
+                                onClick = {
+                                    fuelType = selectionOption
+                                    fuelExpanded = false
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -294,11 +342,11 @@ fun UpdateScreen(navController: NavHostController, id: String) {
             ) {
                 Button(
                     onClick = { navController.popBackStack() },
-                    modifier = Modifier.weight(1f).height(64.dp),
+                    modifier = Modifier.weight(1f).height(60.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = ThemeManager.textColor.copy(alpha = 0.1f)),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Cancel", color = ThemeManager.textColor)
+                    Text("Cancel", color = ThemeManager.textColor, fontWeight = FontWeight.Bold)
                 }
                 
                 Button(
@@ -313,7 +361,7 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                         }
                     },
                     enabled = !isUploading,
-                    modifier = Modifier.weight(1.5f).height(64.dp),
+                    modifier = Modifier.weight(1.5f).height(60.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Red),
                     shape = RoundedCornerShape(16.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
@@ -323,12 +371,12 @@ fun UpdateScreen(navController: NavHostController, id: String) {
                     } else {
                         Icon(Icons.Default.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Update", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("UPDATE", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
