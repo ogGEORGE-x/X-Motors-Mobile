@@ -245,7 +245,7 @@ class ProductViewModel: ViewModel(){
         }
     }
 
-    fun purchaseCar(car: Cars, context: Context, navController: NavController) {
+    fun purchaseCar(car: Cars, totalPrice: String, context: Context, navController: NavController) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId == null) {
             Toast.makeText(context, "Please login to purchase", Toast.LENGTH_SHORT).show()
@@ -256,7 +256,7 @@ class ProductViewModel: ViewModel(){
         val purchaseData = mapOf(
             "carId" to car.id,
             "carName" to car.carname,
-            "carPrice" to car.carprice,
+            "carPrice" to totalPrice,
             "imageUrl" to car.imageurl,
             "userId" to userId,
             "purchaseDate" to System.currentTimeMillis()

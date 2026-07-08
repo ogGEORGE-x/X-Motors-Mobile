@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -61,6 +63,7 @@ fun ProfileScreen(navController: NavHostController) {
     val configuration = LocalConfiguration.current
     val screenHeight = configuration.screenHeightDp.dp
     var isHeaderExpanded by remember { mutableStateOf(false) }
+    var selectedIndex by remember { mutableIntStateOf(4) }
 
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
@@ -166,7 +169,7 @@ fun ProfileScreen(navController: NavHostController) {
                     SettingsItem(Icons.Default.Security, "Privacy & Security", Red) {
                         navController.navigate(ROUTE_SETTINGS)
                     }
-                    SettingsItem(Icons.Default.HelpOutline, "Help Center", Red) {
+                    SettingsItem(Icons.AutoMirrored.Filled.HelpOutline, "Help Center", Red) {
                         navController.navigate(ROUTE_SETTINGS)
                     }
                     
@@ -176,7 +179,7 @@ fun ProfileScreen(navController: NavHostController) {
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Red) },
+                        icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = Red) },
                         label = { Text("Log Out", color = ThemeManager.textColor, fontWeight = FontWeight.Bold) },
                         selected = false,
                         onClick = {
@@ -201,16 +204,19 @@ fun ProfileScreen(navController: NavHostController) {
                     val items = listOf(
                         Triple(Icons.Default.Home, "Home", ROUTE_DASH),
                         Triple(Icons.Default.FavoriteBorder, "Favorites", ROUTE_FAVOURITE),
-                        Triple(Icons.Default.AddCircleOutline, "Add", ROUTE_ADD_CAR),
+                        Triple(Icons.Default.AddCircle, "Add", ROUTE_ADD_CAR),
                         Triple(Icons.Default.History, "History", ROUTE_HISTORY),
-                        Triple(Icons.Default.Person, "Profile", ROUTE_PROFILE)
+                        Triple(Icons.Default.PersonOutline, "Profile", ROUTE_PROFILE)
                     )
                     items.forEachIndexed { index, (icon, label, route) ->
                         NavigationBarItem(
                             icon = { Icon(icon, contentDescription = label) },
                             label = { Text(label) },
-                            selected = index == 4,
-                            onClick = { if (route != ROUTE_PROFILE) navController.navigate(route) },
+                            selected = selectedIndex == index,
+                            onClick = {
+                                selectedIndex = index
+                                if (route != ROUTE_DASH) navController.navigate(route)
+                            },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Red,
                                 selectedTextColor = Red,

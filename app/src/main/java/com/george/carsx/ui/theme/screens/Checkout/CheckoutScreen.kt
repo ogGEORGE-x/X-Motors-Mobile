@@ -1,5 +1,6 @@
 package com.george.carsx.ui.theme.screens.Checkout
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -156,6 +157,12 @@ fun CheckoutScreen(navController: NavHostController, carId: String) {
 
                     Spacer(modifier = Modifier.height(32.dp))
 
+                    val logisticsFee = 5000
+                    val processingFee = 2500
+                    val carPriceValue = car!!.carprice.replace(",", "").toLongOrNull() ?: 0L
+                    val totalAmountValue = carPriceValue + logisticsFee + processingFee
+                    val formattedTotal = "%,d".format(totalAmountValue)
+
                     // Cost Summary
                     Surface(
                         color = Color(0xFF111111),
@@ -174,7 +181,7 @@ fun CheckoutScreen(navController: NavHostController, carId: String) {
                             
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("Total Amount", fontWeight = FontWeight.Bold, color = Color.White)
-                                Text("KSh ${car!!.carprice}", fontWeight = FontWeight.ExtraBold, color = Red, fontSize = 18.sp)
+                                Text("KSh $formattedTotal", fontWeight = FontWeight.ExtraBold, color = Red, fontSize = 18.sp)
                             }
                         }
                     }
@@ -184,9 +191,9 @@ fun CheckoutScreen(navController: NavHostController, carId: String) {
                     Button(
                         onClick = {
                             if (location.isBlank() || phoneNumber.isBlank()) {
-                                // Simple validation
+                                Toast.makeText(context, "Please fill in delivery details", Toast.LENGTH_SHORT).show()
                             } else {
-                                productViewModel.purchaseCar(car!!, context, navController)
+                                productViewModel.purchaseCar(car!!, formattedTotal, context, navController)
                             }
                         },
                         modifier = Modifier
